@@ -16,7 +16,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
 h1{font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800;font-stretch:112%;margin:8px 0 6px}
 h2{font-size:20px;font-weight:800;font-stretch:112%;margin:0 0 10px;display:flex;gap:12px;align-items:baseline}
 h2 b{font-size:40px;line-height:1;color:var(--red)}
-section{border-top:4px solid var(--line);padding:18px 0 26px}
+section{border-top:2px solid var(--line);margin-top:22px;padding:16px 0 26px}
 p{margin:0 0 10px}.muted{color:var(--grey);font-size:14px}
 button,select,input,textarea{font:inherit;color:inherit}
 button{min-height:44px;padding:0 16px;border:2px solid var(--line);background:var(--bg);border-radius:0;cursor:pointer;font-weight:700}
@@ -31,133 +31,117 @@ kbd{font:600 13px Archivo,sans-serif;border:1px solid var(--grey);padding:1px 6p
 </head>
 <body>
 <main>
-<p class="muted">Luyện nghe · LearnEnglish (British Council)</p>
-<h1>Chép chính tả</h1>
-<p>Nghe từng câu, máy tự dừng sau mỗi câu, chép lại rồi xem đáp án ngay câu đó.</p>
-
 <style>
-.drop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px;background:var(--soft);border:2px dashed var(--grey)}
-.drop.on{border-color:var(--red)}
-.player{margin-top:16px;display:grid;gap:14px}
-.big{display:flex;flex-wrap:wrap;gap:10px}
-.big button{flex:1 1 140px}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-bottom:14px;border-bottom:3px solid var(--line)}
+.top h1{font-size:28px;margin:0}
+.top select{flex:1 1 260px;font-weight:700}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.clock{font-size:40px;font-weight:800;font-stretch:112%;line-height:1;font-variant-numeric:tabular-nums}
-.chunk{color:var(--red);font-weight:800}
-input[type=range]{width:100%;accent-color:var(--red);height:28px}
-.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 16px;font-size:14px;color:var(--grey)}
-.help{font-size:14px}.help summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
-</style>
-<section>
-<h2><b>1</b> Âm thanh</h2>
-<div class="row" style="margin-bottom:6px">
-<label for="lesson" style="font-weight:700">Chọn bài LearnEnglish</label>
-<select id="lesson" style="flex:1 1 280px"><option value="">— chọn bài nghe —</option></select>
-</div>
-<p class="muted" id="pagebox" style="display:none">Bài tập và Transcript: <a id="pagelink" href="#" target="_blank" rel="noopener">mở trang bài học</a></p>
-<p class="muted" id="segInfo" style="display:none;font-weight:700;color:var(--ok)"></p>
-<details id="refBox" style="margin:10px 0 4px" open>
-<summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Đáp án (Transcript): dán một lần đầu buổi</summary>
-<p class="muted">Mở trang bài học → mục Transcript → bôi đen toàn bộ → copy → dán vào ô dưới. Chữ <b>bị làm mờ</b> nên không lộ đáp án. Có ô này thì nút <b>Xem câu vừa nghe</b> mới hiện được đáp án.</p>
-<textarea id="ref" class="blur" placeholder="Dán Transcript vào đây (chữ sẽ bị làm mờ)" spellcheck="false" style="min-height:110px"></textarea>
-<div class="row" style="margin-top:8px"><button id="refPaste">📋 Dán từ bộ nhớ tạm</button><button id="refShow">Hiện Transcript</button><span class="muted" id="refMsg"></span></div>
-</details>
-<div id="fileBox" hidden style="margin:12px 0;padding:12px;border:2px solid var(--warn)">
-<p style="margin:0 0 8px"><b>Trong app Claude không phát thẳng được âm thanh từ web.</b> Bấm <a id="mp3link" href="#" target="_blank" rel="noopener">tải MP3 bài này</a>, rồi chọn file vừa tải ở ô dưới. Mở bằng link GitHub thì không cần bước này.</p>
-<label class="drop" id="drop">
-<input type="file" id="file" accept="audio/*">
-<span id="fname" class="muted">Chọn file MP3</span>
-</label>
-</div>
-<div class="player">
-<div class="row">
-<span class="clock" id="clock">0:00</span>
-<span class="muted" id="dur">/ 0:00</span>
-<span class="chunk" id="chunk"></span>
-</div>
-<input type="range" id="seek" min="0" max="0" step="0.1" value="0" aria-label="Vị trí trong bài">
-<div class="big">
-<button id="prev" disabled>◀ Câu trước</button>
-<button id="again" class="pri" disabled>↺ Nghe lại câu này</button>
-<button id="next" disabled>Câu tiếp ▶</button>
-</div>
-<div class="row">
-<button id="toggle" disabled>▶ Phát liền</button>
-<label class="row" id="lenWrap" style="display:none">Không tách được câu, nghe mỗi lần
-<select id="len"><option value="3">3 giây</option><option value="4" selected>4 giây</option><option value="5">5 giây</option><option value="6">6 giây</option><option value="8">8 giây</option></select>
-</label>
-<label class="row">Tốc độ
-<select id="rate"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option></select>
-</label>
-</div>
-<style>
+.card{border:2px solid var(--line);padding:14px;display:grid;gap:12px;margin:14px 0}
+.ans.card{display:block;padding:6px 14px}.ans[open]{padding-bottom:14px}
+.ans summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
+.ans[open] summary{margin-bottom:8px}
+#ref.blur{filter:blur(6px)}
+.status{justify-content:space-between}
+.chunk{font-size:28px;font-weight:800;font-stretch:112%;color:var(--red);line-height:1}
+.clock{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--red);height:24px;margin:0}
+.big{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px}
+.big button{min-height:60px;font-size:17px}
+#peek{width:100%;min-height:52px}
 #peekBox{background:var(--soft);border-left:6px solid var(--red);padding:14px 16px}
 #peekBox .prevl{color:var(--grey);font-size:15px;margin-bottom:6px}
 #peekBox .now{font-size:22px;font-weight:700;line-height:1.4}
-#ref.blur{filter:blur(6px)}
+.drop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px;background:var(--soft);border:2px dashed var(--grey)}
+.drop.on{border-color:var(--red)}
+.whead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:22px}
+.whead h2{margin:0}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{margin:10px 0}.tools .sel{background:var(--red);border-color:var(--red);color:#fff}
+#pad{display:block;width:100%;height:720px;background:#fff;border:2px solid var(--line);touch-action:none;cursor:crosshair}
+#inkWrap:fullscreen{background:var(--bg);padding:16px;overflow:auto}
+@media (hover:none){.kbdline{display:none}}
+@media (max-width:560px){.big{grid-template-columns:1fr 1fr}.big #again{grid-column:1/-1;order:-1}}
 </style>
-<div class="row">
-<button id="peek" disabled>👁 Xem câu vừa nghe</button>
-<span class="muted"><kbd>Ctrl</kbd> + <kbd>↓</kbd></span>
+
+<header class="top">
+<h1>Chép chính tả</h1>
+<select id="lesson" aria-label="Chọn bài nghe"><option value="">— Chọn bài nghe —</option></select>
+<span id="pagebox" style="display:none"><a id="pagelink" href="#" target="_blank" rel="noopener">Mở trang bài học ↗</a></span>
+</header>
+<p class="muted" id="segInfo" style="display:none;margin-top:8px"></p>
+
+<div id="fileBox" hidden style="margin:12px 0;padding:12px;border:2px solid var(--warn)">
+<p style="margin:0 0 8px"><b>Trong app Claude không phát thẳng được âm thanh từ web.</b> Bấm <a id="mp3link" href="#" target="_blank" rel="noopener">tải MP3 bài này</a> rồi chọn file vừa tải. Mở bằng link GitHub thì không cần bước này.</p>
+<label class="drop" id="drop"><input type="file" id="file" accept="audio/*"><span id="fname" class="muted">Chọn file MP3</span></label>
 </div>
+
+<details id="refBox" class="ans card" open>
+<summary>📄 Đáp án: <span class="muted" id="refMsg">chưa dán</span></summary>
+<p class="muted">Trên trang bài học: mở Transcript → bôi đen hết → copy → bấm <b>Dán</b>. Chữ bị làm mờ, không lộ đáp án.</p>
+<div class="row" style="margin-bottom:8px"><button id="refPaste" class="pri">📋 Dán</button><button id="refShow">Hiện chữ</button></div>
+<textarea id="ref" class="blur" placeholder="Hoặc bấm vào đây rồi dán (Ctrl + V)" spellcheck="false" style="min-height:90px"></textarea>
+</details>
+
+<div class="card">
+<div class="row status">
+<span class="chunk" id="chunk">Chọn bài để bắt đầu</span>
+<span class="row"><span class="muted clock"><span id="clock">0:00</span> <span id="dur">/ 0:00</span></span>
+<button id="toggle" disabled>▶ Nghe cả bài</button>
+<select id="rate" aria-label="Tốc độ"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option></select></span>
+</div>
+<input type="range" id="seek" min="0" max="0" step="0.1" value="0" aria-label="Vị trí trong bài">
+<label class="row" id="lenWrap" style="display:none">Không tách được câu, nghe mỗi lần
+<select id="len"><option value="3">3 giây</option><option value="4" selected>4 giây</option><option value="5">5 giây</option><option value="6">6 giây</option><option value="8">8 giây</option></select>
+</label>
+<div class="big">
+<button id="prev" disabled>◀ Câu trước</button>
+<button id="again" class="pri" disabled>↺ Nghe lại</button>
+<button id="next" disabled>Câu tiếp ▶</button>
+</div>
+<button id="peek" disabled>👁 Xem câu vừa nghe</button>
 <div id="peekBox" hidden>
 <div class="prevl" id="peekPrev"></div>
 <div class="now" id="peekNow"></div>
 <div class="row" style="margin-top:10px">
-<button id="peekBack">◀ Câu trước</button>
-<button id="peekFwd">Câu sau ▶</button>
-<button id="peekHide">Ẩn đáp án</button>
+<button id="peekBack">↑ Dòng trên</button>
+<button id="peekFwd">Dòng dưới ↓</button>
+<button id="peekHide" hidden>Ẩn</button>
 </div>
-<p class="muted" id="peekNote" style="margin:8px 0 0">Vị trí câu được ước lượng theo thời gian nên có thể lệch một câu. Bấm ◀ ▶ để chỉnh, máy sẽ nhớ độ lệch cho các câu sau.</p>
+<p class="muted" id="peekNote" style="margin:8px 0 0"></p>
 </div>
-<div class="keys">
-<span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> nghe lại câu này</span>
-<span><kbd>Ctrl</kbd> + <kbd>→</kbd> câu tiếp</span>
-<span><kbd>Ctrl</kbd> + <kbd>←</kbd> câu trước</span>
-<span><kbd>Ctrl</kbd> + <kbd>Space</kbd> phát liền / dừng</span>
-<span><kbd>Ctrl</kbd> + <kbd>↓</kbd> xem câu vừa nghe</span>
+<p class="muted kbdline" style="margin:0">Phím tắt: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> nghe lại · <kbd>Ctrl</kbd>+<kbd>→</kbd> câu tiếp · <kbd>Ctrl</kbd>+<kbd>←</kbd> câu trước · <kbd>Ctrl</kbd>+<kbd>↓</kbd> xem / ẩn đáp án</p>
 </div>
-<p class="muted">Phím tắt dùng được ngay khi đang gõ ở ô bên dưới, không cần rời tay khỏi bàn phím. Mỗi lần bấm chỉ phát đúng một câu rồi tự dừng.</p>
-</div>
-</section>
 
-<section>
-<h2><b>2</b> Bài chép của anh</h2>
-<style>
-.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tools{margin:12px 0 10px}.tools .sel{background:var(--red);border-color:var(--red);color:#fff}
-#pad{display:block;width:100%;height:720px;background:#fff;border:2px solid var(--line);touch-action:none;cursor:crosshair}
-#inkWrap:fullscreen{background:var(--bg);padding:16px;overflow:auto}
-</style>
+<div class="whead">
+<h2>Bài chép</h2>
 <div class="row modes">
-<button id="mInk" aria-pressed="true">✍ Viết tay bằng bút</button>
+<button id="mInk" aria-pressed="true">✍ Viết tay</button>
 <button id="mType" aria-pressed="false">⌨ Gõ phím</button>
+</div>
 </div>
 <div id="inkWrap">
 <div class="row tools">
 <button id="tPen" class="sel">Bút</button>
 <button id="tErase">Tẩy</button>
-<select id="lineSz" aria-label="Khoảng cách dòng"><option value="56">Dòng vừa</option><option value="72" selected>Dòng lớn</option><option value="96">Dòng rất lớn</option></select>
-<select id="inkW" aria-label="Độ đậm nét"><option value="1.6">Nét mảnh</option><option value="2.4" selected>Nét vừa</option><option value="3.6">Nét đậm</option></select>
 <button id="tUndo">↶ Hoàn tác</button>
 <button id="tClear">Xoá hết</button>
-<button id="tMore">+ Thêm dòng</button>
 <button id="tFull">⤢ Toàn màn hình</button>
+<select id="lineSz" aria-label="Khoảng cách dòng"><option value="56">Dòng vừa</option><option value="72" selected>Dòng lớn</option><option value="96">Dòng rất lớn</option></select>
+<select id="inkW" aria-label="Độ đậm nét"><option value="1.6">Nét mảnh</option><option value="2.4" selected>Nét vừa</option><option value="3.6">Nét đậm</option></select>
+<button id="tMore">+ Thêm dòng</button>
 </div>
 <canvas id="pad" aria-label="Giấy viết tay"></canvas>
 <div class="row" style="margin-top:12px">
-<button id="tCopy" class="pri">Sao chép ảnh để gửi Claude</button>
+<button id="tCopy" class="pri">Sao chép ảnh gửi Claude</button>
 <button id="tSave">Lưu ảnh</button>
 <span class="muted" id="inkMsg"></span>
 </div>
-<p class="muted" style="margin-top:8px">Viết như trên OneNote, mỗi câu một dòng, chỗ không nghe ra thì gạch ___. Đầu tẩy của bút cũng xoá được, Ctrl + Z để hoàn tác. Viết xong bấm <b>Sao chép ảnh</b> rồi dán vào chat, Claude đọc chữ và chấm từng câu.</p>
 </div>
 <div id="typeWrap" hidden>
-<p class="muted" style="margin-top:12px">Gõ những gì nghe được. Chỗ nào không nghe ra thì gõ ___ rồi đi tiếp. Có thể ghi tên người nói ở đầu dòng (Jane: ...).</p>
-<textarea id="mine" placeholder="Jane: Hello, this is ..." spellcheck="false"></textarea>
+<textarea id="mine" placeholder="Gõ những gì nghe được, chỗ không nghe ra gõ ___" spellcheck="false" style="margin-top:10px"></textarea>
 <p class="muted" id="count">0 từ</p>
 </div>
-</section>
+
 
 <style>
 [hidden]{display:none!important}
@@ -176,7 +160,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px}
 #copyout{display:none;margin-top:10px;min-height:120px;font-size:14px}
 </style>
 <section id="gradeSec" hidden>
-<h2><b>3</b> Chấm bài</h2>
+<h2>Chấm bài</h2>
 <p class="muted">Bấm Chấm bài để máy so từng chữ anh gõ với Transcript đã dán ở mục 1. (Mục này chỉ hiện khi chọn Gõ phím.)</p>
 
 <div class="row" style="margin-top:12px">
@@ -442,7 +426,7 @@ function show(){
   const d=au.duration||0;
   if(cur)$('chunk').textContent='Câu '+(si+1)+' / '+cur.s.length;
   else if(d){const n=Math.floor(start/step())+1,tot=Math.max(1,Math.ceil(d/step()));$('chunk').textContent='Đoạn '+n+' / '+tot}
-  $('toggle').textContent=au.paused?'▶ Phát liền':'❚❚ Dừng';
+  $('toggle').textContent=au.paused?'▶ Nghe cả bài':'❚❚ Dừng';
 }
 function tick(){
   if(stopAt!==null&&au.currentTime>=stopAt){au.pause();stopAt=null}
@@ -489,7 +473,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='ArrowRight'){e.preventDefault();next()}
   else if(k==='ArrowLeft'){e.preventDefault();prev()}
   else if(k===' '||e.code==='Space'){e.preventDefault();toggle()}
-  else if(k==='ArrowDown'){e.preventDefault();peek()}
+  else if(k==='ArrowDown'){e.preventDefault();togglePeek()}
   else if((k==='z'||k==='Z')&&inkMode&&document.activeElement!==$('mine')&&document.activeElement!==$('ref')){e.preventDefault();undo()}
 });
 
@@ -594,21 +578,24 @@ function peek(){
     if(li<0){$('peekBox').hidden=false;$('peekPrev').textContent='';$('peekNow').textContent=li===-1?INTRO:OUTRO;$('peekNote').textContent='Câu '+(si+1)+' / '+cur.s.length+' · câu giới thiệu của British Council, không nằm trong Transcript.';return}
     const L=refLines();
     if(L.length){peekBase=L.length===cur.n?li:Math.round(li*(L.length-1)/Math.max(1,cur.n-1));if(!cur.auto)lineOff=0;renderPeek();
-      $('peekNote').textContent='Câu '+(si+1)+' / '+cur.s.length+(cur.auto?' · máy tự tách nên có thể lệch một dòng, bấm ◀ ▶ để chỉnh.':L.length===cur.n?' · khớp đúng dòng '+(peekBase+1)+' của Transcript.':' · Transcript dán vào có '+L.length+' dòng, bài gốc có '+cur.n+' dòng nên có thể lệch, bấm ◀ ▶ để chỉnh.');
+      $('peekNote').textContent='Câu '+(si+1)+' / '+cur.s.length+(cur.auto?' · máy tự tách nên có thể lệch một dòng, bấm Dòng trên / Dòng dưới để chỉnh.':L.length===cur.n?' · khớp đúng dòng '+(peekBase+1)+' của Transcript.':' · Transcript dán vào có '+L.length+' dòng, bài gốc có '+cur.n+' dòng nên có thể lệch, bấm Dòng trên / Dòng dưới để chỉnh.');
       return}
   }
   const L=refLines();peekBase=L.length?estLine(L):0;renderPeek();
 }
-$('peek').addEventListener('click',peek);
+const peekLbl=$('peek').innerHTML;
+new MutationObserver(()=>{const open=!$('peekBox').hidden;$('peek').innerHTML=open?'🙈 Ẩn đáp án':peekLbl;$('peek').setAttribute('aria-pressed',open)}).observe($('peekBox'),{attributes:true,attributeFilter:['hidden']});
+function togglePeek(){if(!$('peekBox').hidden){$('peekBox').hidden=true;return}peek()}
+$('peek').addEventListener('click',togglePeek);
 $('peekBack').addEventListener('click',()=>{lineOff--;renderPeek()});
 $('peekFwd').addEventListener('click',()=>{lineOff++;renderPeek()});
 $('peekHide').addEventListener('click',()=>{$('peekBox').hidden=true});
 $('refPaste').addEventListener('click',async()=>{
-  try{const t=await navigator.clipboard.readText();if(!t.trim())throw 0;$('ref').value=t;$('ref').dispatchEvent(new Event('input',{bubbles:true}));$('refMsg').textContent='Đã dán '+refLines().length+' dòng.'}
-  catch(e){$('ref').focus();$('refMsg').textContent='Không đọc được bộ nhớ tạm. Bấm vào ô rồi Ctrl + V (trên iPad: chạm giữ → Dán).'}
+  try{const t=await navigator.clipboard.readText();if(!t.trim())throw 0;$('ref').value=t;$('ref').dispatchEvent(new Event('input',{bubbles:true}));$('refMsg').textContent='✓ đã có '+refLines().length+' dòng';$('refBox').open=false}
+  catch(e){$('ref').focus();$('refMsg').textContent='bấm vào ô bên dưới rồi Ctrl + V (iPad: chạm giữ → Dán)'}
 });
-$('ref').addEventListener('input',()=>{const n=refLines().length;$('refMsg').textContent=n?'Đã có '+n+' dòng đáp án.':''});
-$('refShow').addEventListener('click',()=>{const b=$('ref').classList.toggle('blur');$('refShow').textContent=b?'Hiện Transcript':'Làm mờ lại'});
+$('ref').addEventListener('input',()=>{const n=refLines().length;$('refMsg').textContent=n?'✓ đã có '+n+' dòng':'chưa dán'});
+$('refShow').addEventListener('click',()=>{const b=$('ref').classList.toggle('blur');$('refShow').textContent=b?'Hiện chữ':'Làm mờ lại'});
 
 /* ---- chấm bài ---- */
 function strip(t){return $('names').checked?t.split('\n').map(l=>l.replace(/^\s*[A-Za-zÀ-ỹ][\wÀ-ỹ .'-]{0,24}:\s+/,'')).join('\n'):t}
