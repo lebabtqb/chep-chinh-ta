@@ -342,7 +342,16 @@ const norm=n=>decodeURIComponent(String(n)).toLowerCase().replace(/\s*\(\d+\)(?=
 function lessonByFile(name){const k=norm(name);return LESSONS.find(L=>norm(L[3])===k)}
 let splitTok=0;
 function info(msg,ok){const e=$('segInfo');e.style.display=msg?'block':'none';e.textContent=msg||'';e.style.color=ok?'var(--ok)':'var(--warn)'}
+/* Transcript anh dán được nhớ riêng cho từng bài, chỉ lưu trên máy của anh */
+let refKey=null;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+function useRef(key){
+  refKey=key;const saved=key&&store.get(key)||'';
+  $('ref').value=saved;$('ref').dispatchEvent(new Event('input',{bubbles:true}));
+  $('refBox').open=!saved;
+}
 function setLesson(L){
+  useRef(L?'cct-ref:'+L[1]:null);
   splitTok++;
   cur=L&&SEG[L[1]]?{L,...SEG[L[1]]}:null;si=0;
   $('lenWrap').style.display='none';
@@ -381,7 +390,7 @@ async function autoSplit(buf){
   return segs;
 }
 function splitFrom(p){
-  const t=++splitTok;cur=null;si=0;
+  const t=++splitTok;cur=null;si=0;useRef('cct-ref:f:'+fileName);
   info('Đang tách câu…',true);
   Promise.resolve(p).then(autoSplit).then(segs=>{
     if(t!==splitTok)return;
@@ -594,7 +603,7 @@ $('refPaste').addEventListener('click',async()=>{
   try{const t=await navigator.clipboard.readText();if(!t.trim())throw 0;$('ref').value=t;$('ref').dispatchEvent(new Event('input',{bubbles:true}));$('refMsg').textContent='✓ đã có '+refLines().length+' dòng';$('refBox').open=false}
   catch(e){$('ref').focus();$('refMsg').textContent='bấm vào ô bên dưới rồi Ctrl + V (iPad: chạm giữ → Dán)'}
 });
-$('ref').addEventListener('input',()=>{const n=refLines().length;$('refMsg').textContent=n?'✓ đã có '+n+' dòng':'chưa dán'});
+$('ref').addEventListener('input',()=>{const n=refLines().length;$('refMsg').textContent=n?'✓ đã có '+n+' dòng'+(refKey?' (đã lưu cho bài này)':''):'chưa dán';if(refKey)store.set(refKey,$('ref').value.trim()?$('ref').value:'')});
 $('refShow').addEventListener('click',()=>{const b=$('ref').classList.toggle('blur');$('refShow').textContent=b?'Hiện chữ':'Làm mờ lại'});
 
 /* ---- chấm bài ---- */
