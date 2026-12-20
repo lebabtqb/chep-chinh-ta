@@ -169,6 +169,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px}
 </section>
 
 <style>
+[hidden]{display:none!important}
 .res{margin-top:18px;display:none}
 .score{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;margin-bottom:14px}
 .score b{font-size:52px;line-height:1;font-weight:800;font-stretch:112%;color:var(--red)}
@@ -183,9 +184,9 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px}
 .misslist span{display:inline-block;margin:0 6px 6px 0;padding:2px 8px;border:2px solid var(--red);font-weight:700}
 #copyout{display:none;margin-top:10px;min-height:120px;font-size:14px}
 </style>
-<section>
+<section id="gradeSec" hidden>
 <h2><b>3</b> Chấm bài</h2>
-<p class="muted">Khi chép bằng <b>Gõ phím</b>, bấm Chấm bài để máy so từng chữ với Transcript đã dán ở mục 1. Viết tay thì bấm Sao chép ảnh ở mục 2 rồi dán vào chat cho Claude chấm.</p>
+<p class="muted">Bấm Chấm bài để máy so từng chữ anh gõ với Transcript đã dán ở mục 1. (Mục này chỉ hiện khi chọn Gõ phím.)</p>
 
 <div class="row" style="margin-top:12px">
 <label class="row"><input type="checkbox" id="names" checked style="width:22px;height:22px"> Bỏ qua tên người nói</label>
@@ -535,7 +536,7 @@ $('tSave').addEventListener('click',()=>{
   try{const a=document.createElement('a');a.href=exportCanvas().toDataURL('image/png');a.download='chep-chinh-ta.png';document.body.appendChild(a);a.click();a.remove();$('inkMsg').textContent='Đã lưu ảnh vào thư mục Downloads.'}
   catch(err){$('inkMsg').textContent='Không lưu được ảnh ở đây, anh dùng nút Sao chép ảnh.'}
 });
-function setMode(ink){inkMode=ink;$('mInk').setAttribute('aria-pressed',ink);$('mType').setAttribute('aria-pressed',!ink);$('inkWrap').hidden=!ink;$('typeWrap').hidden=ink;if(ink)size();else $('mine').focus()}
+function setMode(ink){inkMode=ink;$('mInk').setAttribute('aria-pressed',ink);$('mType').setAttribute('aria-pressed',!ink);$('inkWrap').hidden=!ink;$('typeWrap').hidden=ink;$('gradeSec').hidden=ink;if(ink)size();else $('mine').focus()}
 $('mInk').addEventListener('click',()=>setMode(true));
 $('mType').addEventListener('click',()=>setMode(false));
 
