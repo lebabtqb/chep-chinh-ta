@@ -31,9 +31,9 @@ kbd{font:600 13px Archivo,sans-serif;border:1px solid var(--grey);padding:1px 6p
 </head>
 <body>
 <main>
-<p class="muted">Luyện nghe · LearnEnglish, BBC hay bất kỳ file MP3 nào</p>
+<p class="muted">Luyện nghe · LearnEnglish (British Council)</p>
 <h1>Chép chính tả</h1>
-<p>Nghe từng đoạn ngắn, tự dừng, gõ lại câu nghe được, rồi dán Transcript vào để chấm từng chữ.</p>
+<p>Nghe từng câu, máy tự dừng sau mỗi câu, chép lại rồi xem đáp án ngay câu đó.</p>
 
 <style>
 .drop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px;background:var(--soft);border:2px dashed var(--grey)}
@@ -54,7 +54,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px}
 <label for="lesson" style="font-weight:700">Chọn bài LearnEnglish</label>
 <select id="lesson" style="flex:1 1 280px"><option value="">— chọn bài nghe —</option></select>
 </div>
-<p class="muted" id="pagebox" style="display:none">Bài tập và Transcript: <a id="pagelink" href="#" target="_blank" rel="noopener">mở trang bài học</a> · <a id="mp3link" href="#" target="_blank" rel="noopener">file MP3 của bài</a></p>
+<p class="muted" id="pagebox" style="display:none">Bài tập và Transcript: <a id="pagelink" href="#" target="_blank" rel="noopener">mở trang bài học</a></p>
 <p class="muted" id="segInfo" style="display:none;font-weight:700;color:var(--ok)"></p>
 <details id="refBox" style="margin:10px 0 4px" open>
 <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Đáp án (Transcript): dán một lần đầu buổi</summary>
@@ -62,22 +62,13 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px}
 <textarea id="ref" class="blur" placeholder="Dán Transcript vào đây (chữ sẽ bị làm mờ)" spellcheck="false" style="min-height:110px"></textarea>
 <div class="row" style="margin-top:8px"><button id="refPaste">📋 Dán từ bộ nhớ tạm</button><button id="refShow">Hiện Transcript</button><span class="muted" id="refMsg"></span></div>
 </details>
-<p class="muted" style="margin-top:14px">Hoặc dùng file MP3 có sẵn trên máy:</p>
+<div id="fileBox" hidden style="margin:12px 0;padding:12px;border:2px solid var(--warn)">
+<p style="margin:0 0 8px"><b>Trong app Claude không phát thẳng được âm thanh từ web.</b> Bấm <a id="mp3link" href="#" target="_blank" rel="noopener">tải MP3 bài này</a>, rồi chọn file vừa tải ở ô dưới. Mở bằng link GitHub thì không cần bước này.</p>
 <label class="drop" id="drop">
 <input type="file" id="file" accept="audio/*">
-<span id="fname" class="muted">Chọn hoặc kéo thả file MP3 vào đây</span>
+<span id="fname" class="muted">Chọn file MP3</span>
 </label>
-<div class="row" style="margin-top:12px">
-<input type="url" id="link" placeholder="Hoặc dán link MP3 / link trang bài học" style="flex:1 1 260px;min-height:44px;padding:0 10px;border:2px solid var(--line);background:var(--bg);font-size:16px;border-radius:0">
-<button id="loadlink">Mở link</button>
 </div>
-<details class="help">
-<summary>Lấy file MP3 hoặc link MP3 từ LearnEnglish thế nào?</summary>
-<ol>
-<li><b>Lấy file:</b> trên thanh audio của bài nghe, bấm dấu <b>⋮</b> → <b>Tải xuống</b>, rồi quay lại đây bấm <b>Chọn tệp</b>.</li>
-<li><b>Lấy link:</b> bấm chuột phải vào thanh audio → <b>Sao chép địa chỉ âm thanh</b>, rồi dán vào ô link. Dán link chỉ chạy khi mở trang này bằng <b>bản offline</b> (file HTML lưu trên máy), vì khung xem trong Claude chặn âm thanh từ trang web khác.</li>
-</ol>
-</details>
 <div class="player">
 <div class="row">
 <span class="clock" id="clock">0:00</span>
@@ -86,17 +77,17 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px}
 </div>
 <input type="range" id="seek" min="0" max="0" step="0.1" value="0" aria-label="Vị trí trong bài">
 <div class="big">
-<button id="prev" disabled>◀ Đoạn trước</button>
-<button id="again" class="pri" disabled>↺ Nghe lại đoạn này</button>
-<button id="next" disabled>Đoạn tiếp ▶</button>
+<button id="prev" disabled>◀ Câu trước</button>
+<button id="again" class="pri" disabled>↺ Nghe lại câu này</button>
+<button id="next" disabled>Câu tiếp ▶</button>
 </div>
 <div class="row">
 <button id="toggle" disabled>▶ Phát liền</button>
-<label class="row" id="lenWrap">Mỗi đoạn
+<label class="row" id="lenWrap" style="display:none">Không tách được câu, nghe mỗi lần
 <select id="len"><option value="3">3 giây</option><option value="4" selected>4 giây</option><option value="5">5 giây</option><option value="6">6 giây</option><option value="8">8 giây</option></select>
 </label>
 <label class="row">Tốc độ
-<select id="rate"><option value="0.5">0.5×</option><option value="0.75" selected>0.75×</option><option value="0.9">0.9×</option><option value="1">1×</option></select>
+<select id="rate"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option></select>
 </label>
 </div>
 <style>
@@ -120,13 +111,13 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px}
 <p class="muted" id="peekNote" style="margin:8px 0 0">Vị trí câu được ước lượng theo thời gian nên có thể lệch một câu. Bấm ◀ ▶ để chỉnh, máy sẽ nhớ độ lệch cho các câu sau.</p>
 </div>
 <div class="keys">
-<span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> nghe lại đoạn này</span>
-<span><kbd>Ctrl</kbd> + <kbd>→</kbd> đoạn tiếp</span>
-<span><kbd>Ctrl</kbd> + <kbd>←</kbd> đoạn trước</span>
+<span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> nghe lại câu này</span>
+<span><kbd>Ctrl</kbd> + <kbd>→</kbd> câu tiếp</span>
+<span><kbd>Ctrl</kbd> + <kbd>←</kbd> câu trước</span>
 <span><kbd>Ctrl</kbd> + <kbd>Space</kbd> phát liền / dừng</span>
 <span><kbd>Ctrl</kbd> + <kbd>↓</kbd> xem câu vừa nghe</span>
 </div>
-<p class="muted">Phím tắt dùng được ngay khi đang gõ ở ô bên dưới, không cần rời tay khỏi bàn phím. Mỗi đoạn mới lùi lại 0.5 giây để không mất chữ ở chỗ cắt.</p>
+<p class="muted">Phím tắt dùng được ngay khi đang gõ ở ô bên dưới, không cần rời tay khỏi bàn phím. Mỗi lần bấm chỉ phát đúng một câu rồi tự dừng.</p>
 </div>
 </section>
 
@@ -226,7 +217,8 @@ function load(f){
   if(!f)return;
   if(url)URL.revokeObjectURL(url);
   url=URL.createObjectURL(f);fileName=f.name;
-  {const L2=lessonByFile(f.name);if(L2){setLesson(L2);showPage(L2)}else if(cur){si=0}}
+  $('fileBox').hidden=true;
+  {const L2=lessonByFile(f.name);if(L2){setLesson(L2);showPage(L2);$('lesson').value=LESSONS.indexOf(L2)}else{$('lesson').value='';showPage(null);splitFrom(f.arrayBuffer())}}
   au.src=url;au.playbackRate=+$('rate').value;start=0;stopAt=null;lineOff=0;$('peekBox').hidden=true;
   $('fname').textContent=f.name;
   btns.forEach(b=>$(b).disabled=false);
@@ -364,12 +356,59 @@ const INTRO='This recording is from the British Council.',OUTRO='To find more ac
 let cur=null,si=0;
 const norm=n=>decodeURIComponent(String(n)).toLowerCase().replace(/\s*\(\d+\)(?=\.mp3$)/,'').replace(/%20|\s+/g,'').replace(/^.*\//,'');
 function lessonByFile(name){const k=norm(name);return LESSONS.find(L=>norm(L[3])===k)}
+let splitTok=0;
+function info(msg,ok){const e=$('segInfo');e.style.display=msg?'block':'none';e.textContent=msg||'';e.style.color=ok?'var(--ok)':'var(--warn)'}
 function setLesson(L){
+  splitTok++;
   cur=L&&SEG[L[1]]?{L,...SEG[L[1]]}:null;si=0;
-  $('lenWrap').style.display=cur?'none':'';
-  $('segInfo').style.display=cur?'block':'none';
-  if(cur)$('segInfo').textContent='✓ Bài "'+L[2]+'" đã được tách sẵn thành '+cur.s.length+' câu. Ctrl + → / ← để chuyển câu.';
-  show&&au.duration&&show();
+  $('lenWrap').style.display='none';
+  info(cur?'✓ Bài "'+L[2]+'" đã được tách sẵn thành '+cur.s.length+' câu.':'',true);
+  au.duration&&show();
+}
+/* File/link ngoài danh sách: máy tự dò chỗ ngắt nghỉ trong audio để tách câu */
+async function autoSplit(buf){
+  const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();
+  let ab;
+  try{ab=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)})}
+  finally{try{ctx.close()}catch(e){}}
+  const sr=ab.sampleRate,hop=Math.round(sr/100),C=ab.numberOfChannels,chs=[];
+  for(let c=0;c<C;c++)chs.push(ab.getChannelData(c));
+  const N=Math.floor(ab.length/hop),db=new Float32Array(N);
+  for(let f=0;f<N;f++){let s=0;const o=f*hop;for(let k=0;k<hop;k++){let v=0;for(let c=0;c<C;c++)v+=chs[c][o+k];v/=C;s+=v*v}db[f]=10*Math.log10(s/hop+1e-12)}
+  const so=Float32Array.from(db).sort(),lo=so[Math.floor(N*.1)],hi=so[Math.floor(N*.95)];
+  if(!(hi-lo>=8))return null;
+  const thr=lo+(hi-lo)*.35,gaps=[];
+  for(let f=0;f<N;){if(db[f]<thr){let g=f;while(g<N&&db[g]<thr)g++;if(g-f>=12)gaps.push([f,g]);f=g}else f++}
+  const isl=[];let pos=0;
+  for(const [a,b] of gaps){if(a>pos)isl.push([pos,a]);pos=b}
+  if(pos<N)isl.push([pos,N]);
+  const I=isl.filter(x=>x[1]-x[0]>=5);
+  if(!I.length)return null;
+  const segs=[],D=ab.length/sr;let cs=I[0][0];
+  for(let k=0;k<I.length;k++){
+    const ce=I[k][1],dur=(ce-cs)/100,last=k+1>=I.length,gap=last?9:(I[k+1][0]-ce)/100;
+    if(last||(gap>=.45&&dur>=1.2)||(gap>=.28&&dur>=2.5)||dur>=6){
+      const a=Math.max(segs.length?segs[segs.length-1][1]:0,cs/100-.12),b=Math.min(D,ce/100+Math.min(.25,gap/2));
+      if(segs.length&&b-a<.8)segs[segs.length-1][1]=b;else segs.push([a,b,0]);
+      if(!last)cs=I[k+1][0];
+    }
+  }
+  segs.forEach((x,j)=>x[2]=j);
+  return segs;
+}
+function splitFrom(p){
+  const t=++splitTok;cur=null;si=0;
+  info('Đang tách câu…',true);
+  Promise.resolve(p).then(autoSplit).then(segs=>{
+    if(t!==splitTok)return;
+    if(!segs||segs.length<2)throw 0;
+    cur={L:null,n:segs.length,s:segs,auto:true};si=0;$('lenWrap').style.display='none';
+    info('✓ Máy đã tự tách file này thành '+segs.length+' câu (dựa vào chỗ người nói ngắt nghỉ).',true);au.duration&&show();
+  }).catch(()=>{
+    if(t!==splitTok)return;
+    cur=null;$('lenWrap').style.display='';
+    info('Không tách câu được với audio này (link không cho đọc dữ liệu). Tạm nghe theo số giây bên dưới, hoặc tải MP3 về rồi bấm Chọn tệp để máy tách câu.',false);au.duration&&show();
+  });
 }
 const pageOf=L=>BASE+'/free-resources/listening/'+L[0]+'/'+L[1];
 $('lesson').innerHTML+=[['a1','A1 · Elementary'],['a2','A2 · Pre-intermediate'],['b1','B1 · Intermediate'],['b2','B2 · Upper intermediate'],['c1','C1 · Advanced']].map(([lv,name])=>'<optgroup label="'+name+'">'+LESSONS.map((L,i)=>L[0]===lv?'<option value="'+i+'">'+esc(L[2])+'</option>':'').join('')+'</optgroup>').join('');
@@ -377,33 +416,20 @@ function showPage(L){$('pagebox').style.display=L?'block':'none';if(L){$('pageli
 $('lesson').addEventListener('change',e=>{
   const L=LESSONS[+e.target.value];
   if(e.target.value===''||!L){showPage(null);return}
-  $('link').value=mp3Of(L);showPage(L);setLesson(L);loadLink();
+  showPage(L);setLesson(L);openUrl(mp3Of(L),L[3]);
 });
-function loadLink(){
-  let u=$('link').value.trim();
-  if(!/^https?:\/\//i.test(u)){$('fname').textContent='Link phải bắt đầu bằng http:// hoặc https://';return}
-  const pm=u.match(/\/free-resources\/listening\/[a-c][12]\/([^/?#]+)/i);
-  if(pm){
-    const L=LESSONS.find(x=>x[1]===pm[1]);
-    if(L){u=mp3Of(L);$('link').value=u;showPage(L);setLesson(L)}
-    else{$('fname').textContent='Đây là link trang bài học, không phải link âm thanh. Bấm chuột phải vào thanh audio trên trang đó → Sao chép địa chỉ âm thanh, rồi dán lại.';return}
-  }
+function openUrl(u,name){
   if(url){URL.revokeObjectURL(url);url=null}
-  fileName=decodeURIComponent(u.split('/').pop().split('?')[0]);
-  {const L2=lessonByFile(fileName);if(L2){setLesson(L2);showPage(L2)}}
+  fileName=name;$('fileBox').hidden=true;
   au.src=u;au.playbackRate=+$('rate').value;start=0;stopAt=null;lineOff=0;$('peekBox').hidden=true;
-  $('fname').textContent='Đang mở: '+fileName;
   btns.forEach(b=>$(b).disabled=false);
 }
-$('loadlink').addEventListener('click',loadLink);
-$('link').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadLink()}});
 au.addEventListener('error',()=>{
   if(au.src&&!au.src.startsWith('blob:')){
-    $('fname').textContent='Trong Claude không phát được audio từ link. Bấm "file MP3 của bài" để tải về, rồi bấm Chọn tệp và chọn file đó (máy tự nhận ra bài và dùng các câu đã tách sẵn).';
+    $('fileBox').hidden=false;
     btns.forEach(b=>$(b).disabled=true);
   }
 });
-au.addEventListener('canplay',()=>{if(fileName&&!url)$('fname').textContent=fileName});
 const dz=$('drop');
 dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on')});
 dz.addEventListener('dragleave',()=>dz.classList.remove('on'));
@@ -567,8 +593,8 @@ function peek(){
     const li=cur.s[si][2];
     if(li<0){$('peekBox').hidden=false;$('peekPrev').textContent='';$('peekNow').textContent=li===-1?INTRO:OUTRO;$('peekNote').textContent='Câu '+(si+1)+' / '+cur.s.length+' · câu giới thiệu của British Council, không nằm trong Transcript.';return}
     const L=refLines();
-    if(L.length){peekBase=L.length===cur.n?li:Math.round(li*(L.length-1)/Math.max(1,cur.n-1));lineOff=0;renderPeek();
-      $('peekNote').textContent='Câu '+(si+1)+' / '+cur.s.length+(L.length===cur.n?' · khớp đúng dòng '+(peekBase+1)+' của Transcript.':' · Transcript dán vào có '+L.length+' dòng, bài gốc có '+cur.n+' dòng nên có thể lệch, bấm ◀ ▶ để chỉnh.');
+    if(L.length){peekBase=L.length===cur.n?li:Math.round(li*(L.length-1)/Math.max(1,cur.n-1));if(!cur.auto)lineOff=0;renderPeek();
+      $('peekNote').textContent='Câu '+(si+1)+' / '+cur.s.length+(cur.auto?' · máy tự tách nên có thể lệch một dòng, bấm ◀ ▶ để chỉnh.':L.length===cur.n?' · khớp đúng dòng '+(peekBase+1)+' của Transcript.':' · Transcript dán vào có '+L.length+' dòng, bài gốc có '+cur.n+' dòng nên có thể lệch, bấm ◀ ▶ để chỉnh.');
       return}
   }
   const L=refLines();peekBase=L.length?estLine(L):0;renderPeek();
