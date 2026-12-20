@@ -582,12 +582,18 @@ function renderPeek(){
 }
 function peek(){
   if(!au.src)return;
+  const nav=v=>{$('peekBack').hidden=$('peekFwd').hidden=!v};nav(true);
   if(cur){
     const li=cur.s[si][2];
-    if(li<0){$('peekBox').hidden=false;$('peekPrev').textContent='';$('peekNow').textContent=li===-1?INTRO:OUTRO;$('peekNote').textContent='Câu '+(si+1)+' / '+cur.s.length+' · câu giới thiệu của British Council, không nằm trong Transcript.';return}
+    if(li<0){nav(false);$('peekBox').hidden=false;$('peekPrev').textContent='';$('peekNow').textContent=li===-1?INTRO:OUTRO;$('peekNote').textContent='Câu '+(si+1)+' / '+cur.s.length+' · câu giới thiệu của British Council, không nằm trong Transcript.';return}
     const L=refLines();
     if(L.length){peekBase=L.length===cur.n?li:Math.round(li*(L.length-1)/Math.max(1,cur.n-1));if(!cur.auto)lineOff=0;renderPeek();
       $('peekNote').textContent='Câu '+(si+1)+' / '+cur.s.length+(cur.auto?' · máy tự tách nên có thể lệch một dòng, bấm Dòng trên / Dòng dưới để chỉnh.':L.length===cur.n?' · khớp đúng dòng '+(peekBase+1)+' của Transcript.':' · Transcript dán vào có '+L.length+' dòng, bài gốc có '+cur.n+' dòng nên có thể lệch, bấm Dòng trên / Dòng dưới để chỉnh.');
+      return}
+    if(!cur.auto){
+      nav(false);$('peekBox').hidden=false;$('peekPrev').textContent='';
+      $('peekNow').innerHTML='Câu này là <b>dòng '+(li+1)+'</b> trong Transcript. <a href="'+esc(pageOf(cur.L))+'" target="_blank" rel="noopener">Mở trang bài học ↗</a>';
+      $('peekNote').textContent='Câu '+(si+1)+' / '+cur.s.length+' · muốn chữ hiện ngay tại đây thì dán Transcript vào ô Đáp án (mỗi bài một lần).';
       return}
   }
   const L=refLines();peekBase=L.length?estLine(L):0;renderPeek();
